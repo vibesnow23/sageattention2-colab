@@ -7,10 +7,15 @@ SageAttention2 для Google Colab — установка готовых сбо�
     python install_sage.py --test     # то же + прогон ядра на GPU
     python install_sage.py --list     # что уже собрано
     python install_sage.py --build    # собрать и опубликовать (нужен токен)
+    python install_sage.py --build --no-publish
+                                      # собрать локально, не публиковать
     python install_sage.py --local x.zip
 
-Лицензия: Apache-2.0 (для кода установщика и сборок SageAttention),
-см. LICENSE и NOTICE рядом.
+Обычная установка или сборка при отсутствии архива не публикует результат.
+Публикация возможна только при явном вызове --build.
+
+Лицензия: Apache-2.0 (для кода установщика и сборок SageAttention), см. LICENSE
+и NOTICE рядом.
 """
 
 from __future__ import annotations
@@ -30,7 +35,6 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-# ─────────────────────────── кто мы и где мы ───────────────────────────
 OWNER = "vibesnow23"
 REPO = "sageattention2-colab"
 TAG = "artifacts"
@@ -40,8 +44,7 @@ UA = "sageattention2-colab/1.0 (+github.com/%s/%s)" % (OWNER, REPO)
 RELEASE_URL = "https://github.com/{o}/{r}/releases/download/{t}/{n}"
 API = "https://api.github.com"
 UPLOADS = "https://uploads.github.com"
-
-MIN_ARCH = (8, 0)  # SageAttention2 рассчитан на Ampere и новее
+MIN_ARCH = (8, 0)
 
 ARCH_NAMES = {
     (7, 0): "V100", (7, 5): "T4", (8, 0): "A100", (8, 6): "A10/A40",
@@ -49,7 +52,6 @@ ARCH_NAMES = {
 }
 
 
-# ─────────────────────────── вывод ───────────────────────────
 class _C:
     on = os.environ.get("NO_COLOR") is None
 
@@ -111,7 +113,6 @@ def human(n: float) -> str:
     return f"{n:.1f} GB"
 
 
-# ─────────────────────────── окружение ───────────────────────────
 def rc() -> dict:
     """Ключ рантайма: cp312-torch2.9.0_cu126-sm90."""
     import torch
@@ -146,7 +147,7 @@ def gh_token() -> str:
         if os.environ.get(env, "").strip():
             return os.environ[env].strip()
     try:
-        from google.colab import userdata  # type: ignore
+        from google.colab import userdata
 
         for name in ("GH_TOKEN", "GITHUB_TOKEN"):
             try:
@@ -160,7 +161,6 @@ def gh_token() -> str:
     return ""
 
 
-# ─────────────────────────── сеть ───────────────────────────
 def _get(url: str, dest: Path = None, quiet: bool = False) -> bool:
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     t0 = time.time()
@@ -245,7 +245,6 @@ def upload_asset(token: str, release: dict, path: Path, name: str) -> bool:
             return False
 
 
-# ─────────────────────────── хеши ───────────────────────────
 def sha256_file(p: Path) -> str:
     h = hashlib.sha256()
     with open(p, "rb") as f:
@@ -263,7 +262,6 @@ def write_manifest(root: Path, manifest: Path) -> None:
 
 
 def verify_tree(root: Path, manifest: Path) -> tuple[bool, str]:
-    """Проверка каждого файла + отсутствие лишних."""
     expected = {}
     for line in manifest.read_text(encoding="utf-8").splitlines():
         if not line.strip():
@@ -272,7 +270,6 @@ def verify_tree(root: Path, manifest: Path) -> tuple[bool, str]:
         expected[rel.strip().lstrip("*")] = digest.lower()
 
     actual = {p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()}
-
     extra = actual - set(expected) - {"MANIFEST.sha256"}
     if extra:
         return False, f"лишние файлы в архиве: {', '.join(sorted(extra)[:3])}"
@@ -287,7 +284,6 @@ def verify_tree(root: Path, manifest: Path) -> tuple[bool, str]:
     return True, ""
 
 
-# ─────────────────────────── установка ───────────────────────────
 def install_zip(zip_path: Path, target: Path, sidecar: Path = None) -> bool:
     if sidecar and sidecar.exists():
         want = sidecar.read_text(encoding="utf-8").split()[0].strip().lower()
@@ -317,13 +313,14 @@ def install_zip(zip_path: Path, target: Path, sidecar: Path = None) -> bool:
         if not good:
             fail(f"проверка не прошла: {why}")
             return False
-        count = len([p for p in (tmp / "sageattention").rglob("*") if p.is_file()])
-        ok(f"проверено файлов: {count}")
 
         src = tmp / "sageattention"
         if not src.is_dir():
             fail("в архиве нет пакета sageattention/")
             return False
+
+        count = len([p for p in src.rglob("*") if p.is_file()])
+        ok(f"проверено файлов: {count}")
 
         dst = target / "sageattention"
         if dst.exists():
@@ -363,7 +360,6 @@ def smoke() -> bool:
     return False
 
 
-# ─────────────────────────── сборка ───────────────────────────
 def _run(cmd, cwd=None, env=None, log: Path = None) -> int:
     print(f"      {_C.dim('$ ' + ' '.join(str(c) for c in cmd))}")
     fh = open(log, "a", encoding="utf-8") if log else None
@@ -410,6 +406,8 @@ def build(r: dict, log: Path) -> tuple[Path, dict] | tuple[None, None]:
                 info("setup.py: -std=c++17 → -std=c++20 (torch ≥ 2.13)")
 
         env = os.environ.copy()
+        env.pop("GH_TOKEN", None)
+        env.pop("GITHUB_TOKEN", None)
         env["MAX_JOBS"] = str(min(8, os.cpu_count() or 4))
         if patched:
             for k in ("CXX_APPEND_FLAGS", "NVCC_APPEND_FLAGS"):
@@ -483,7 +481,6 @@ def build(r: dict, log: Path) -> tuple[Path, dict] | tuple[None, None]:
         shutil.rmtree(work, ignore_errors=True)
 
 
-# ─────────────────────────── публикация ───────────────────────────
 def publish(zip_path: Path, meta: dict) -> bool:
     token = gh_token()
     if not token:
@@ -519,7 +516,6 @@ def publish(zip_path: Path, meta: dict) -> bool:
     return True
 
 
-# ─────────────────────────── прочее ───────────────────────────
 def list_builds() -> None:
     st, rel = api("GET", f"/repos/{OWNER}/{REPO}/releases/tags/{TAG}")
     if st == 404 or not rel:
@@ -558,7 +554,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(
         prog="install_sage.py",
         description="SageAttention2 для Colab: prebuilt-first, сборка как фолбэк.")
-    ap.add_argument("--build", action="store_true", help="собрать заново и опубликовать")
+    ap.add_argument("--build", action="store_true", help="собрать заново")
     ap.add_argument("--no-publish", action="store_true", help="собрать без загрузки на GitHub")
     ap.add_argument("--no-build", action="store_true", help="только готовая сборка")
     ap.add_argument("--test", action="store_true", help="прогнать ядро на GPU")
@@ -622,8 +618,12 @@ def main() -> None:
         zp, meta = build(r, log)
         if not zp:
             sys.exit(4)
-        if not args.no_publish:
+
+        publish_requested = args.build and not args.no_publish
+        if publish_requested:
             publish(zp, meta)
+        else:
+            ok("сборка выполнена локально; публикации нет")
         ok("установлено")
 
     if args.test and not smoke():
