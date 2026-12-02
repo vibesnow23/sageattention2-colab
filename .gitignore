@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.log
+
+# бинарники в git не кладём — только в Releases
+*.zip
+*.whl
+
+.DS_Store
+.venv/

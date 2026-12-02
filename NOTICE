@@ -1,0 +1,29 @@
+SageAttention2 — Colab builds
+Copyright the SageAttention authors (Jintao Zhang, Jia Wei, Haofeng Huang,
+Pengle Zhang, Jun Zhu, Jianfei Chen)
+
+This product includes software developed at
+https://github.com/thu-ml/SageAttention, licensed under the Apache License,
+Version 2.0 (see LICENSE).
+
+STATEMENT OF CHANGES (Apache License 2.0, section 4(b))
+
+The binaries distributed in the "artifacts" release are compiled from the
+upstream source and differ from it in the following ways:
+
+  * setup.py: compiler flag changed from -std=c++17 to -std=c++20, required
+    by PyTorch >= 2.13 builds;
+  * TORCH_CUDA_ARCH_LIST is pinned to the target GPU architecture, so a build
+    contains kernels for exactly one architecture (smXX);
+  * __pycache__ and *.pyc are stripped from the packaged tree;
+  * LICENSE, NOTICE, record.json and MANIFEST.sha256 are added.
+
+No source code of the kernels was modified. The exact upstream commit used for
+each build is recorded in record.json inside the corresponding archive.
+
+The build scripts and packaging code in this repository are Copyright (c)
+vibesnow and licensed under the Apache License, Version 2.0.
+
+This project is not affiliated with, sponsored by, or endorsed by the
+SageAttention authors or Tsinghua University. "SageAttention" is used
+descriptively only; no trademark rights are granted.
