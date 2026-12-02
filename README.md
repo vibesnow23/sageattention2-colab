@@ -17,7 +17,8 @@ Colab updates its PyTorch version.
 
 The installer detects your runtime (`python` + `torch` + `CUDA` + GPU architecture),
 downloads the matching build, verifies the SHA256 of every file, and installs it.
-If no prebuilt archive exists yet, it falls back to building from source.
+If no prebuilt archive exists yet, it falls back to building from source **locally**.
+A normal install never uploads or publishes anything.
 
 ```text
 $ python install_sage.py
@@ -47,10 +48,11 @@ $ python install_sage.py
 
 | Command | Description |
 |---|---|
-| `python install_sage.py` | Install prebuilt binary for the current runtime |
+| `python install_sage.py` | Install prebuilt binary; if missing, build locally (never publish) |
 | `--test` | Also run a GPU smoke test |
 | `--list` | List available prebuilt archives |
-| `--build` | Build from source and publish to Releases |
+| `python install_sage.py --build` | Build and publish to Releases (maintainer action; requires `GH_TOKEN`) |
+| `python install_sage.py --build --no-publish` | Build locally without publishing |
 | `--no-build` | Install prebuilt only, fail if not found |
 | `--local file.zip` | Install from a local archive |
 | `--force` | Bypass environment/architecture checks |
@@ -67,6 +69,7 @@ sageattention2-cp312-torch2.9.0_cu126-sm89.zip
 ```
 
 Checking whether a build exists is a simple `GET` request to that URL (`404` means not built yet).
+If it is missing, the installer compiles and installs locally. It does not publish the result.
 
 ## Integrity & Trust
 
@@ -89,6 +92,9 @@ On older GPUs (T4/V100), the installer will warn and exit unless `--force` is pa
 
 ## Building Yourself
 
+For a normal user, a missing prebuilt archive is compiled locally automatically; no token is needed
+and nothing is uploaded. Maintainers can explicitly build and publish a new archive with:
+
 ```python
 import os
 os.environ["GH_TOKEN"] = "..."  # or Colab Secrets -> GH_TOKEN (Contents: RW)
@@ -98,8 +104,9 @@ os.environ["GH_TOKEN"] = "..."  # or Colab Secrets -> GH_TOKEN (Contents: RW)
 !python install_sage.py --build
 ```
 
-This compiles for the current runtime, packages the archive with `MANIFEST.sha256`,
-and uploads it to the `artifacts` release.
+To build locally without uploading, use `!python install_sage.py --build --no-publish`.
+The script packages the archive with `MANIFEST.sha256` and, only for the explicit publishing
+command, uploads it and its SHA256 sidecar to the `artifacts` release.
 
 ## License
 
