@@ -40,7 +40,7 @@ All builds live in a single rolling release tagged `artifacts` so the UI stays
 clean and URLs remain predictable:
 
 ```text
-https://github.com/vibesnow/sageattention2-colab/releases/download/artifacts/<file>
+https://github.com/vibesnow23/sageattention2-colab/releases/download/artifacts/<file>
 ```
 
 ## GitHub Limits

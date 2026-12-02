@@ -4,14 +4,14 @@ Prebuilt [SageAttention2](https://github.com/thu-ml/SageAttention) binaries for
 Google Colab runtimes — no need to wait 20–40 minutes for compilation every time
 Colab updates its PyTorch version.
 
-> **Unofficial.** Builds are maintained by [vibesnow](https://github.com/vibesnow)
+> **Unofficial.** Builds are maintained by [vibesnow23](https://github.com/vibesnow23)
 > and are not affiliated with the SageAttention authors or Tsinghua University.
 > Licensed under Apache-2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
 ## Installation
 
 ```bash
-!wget -q https://raw.githubusercontent.com/vibesnow/sageattention2-colab/main/install_sage.py -O install_sage.py \
+!wget -q https://raw.githubusercontent.com/vibesnow23/sageattention2-colab/main/install_sage.py -O install_sage.py \
   && python install_sage.py --test
 ```
 
@@ -23,7 +23,7 @@ If no prebuilt archive exists yet, it falls back to building from source.
 $ python install_sage.py
 
   SageAttention2 · prebuilt runtimes for Colab
-  unofficial builds by vibesnow · github.com/vibesnow/sageattention2-colab
+  unofficial builds by vibesnow23 · github.com/vibesnow23/sageattention2-colab
 
 [1/3] environment
       python  3.12.11
@@ -58,7 +58,7 @@ $ python install_sage.py
 ## How It Works
 
 No binaries are stored in git — keeping `git clone` fast and lightweight.
-Archives live in [Releases](https://github.com/vibesnow/sageattention2-colab/releases/tag/artifacts)
+Archives live in [Releases](https://github.com/vibesnow23/sageattention2-colab/releases/tag/artifacts)
 under deterministic names:
 
 ```text

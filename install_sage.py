@@ -31,7 +31,7 @@ import zipfile
 from pathlib import Path
 
 # ─────────────────────────── кто мы и где мы ───────────────────────────
-OWNER = "vibesnow"
+OWNER = "vibesnow23"
 REPO = "sageattention2-colab"
 TAG = "artifacts"
 UPSTREAM = "https://github.com/thu-ml/SageAttention"

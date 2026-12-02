@@ -22,7 +22,7 @@ No source code of the kernels was modified. The exact upstream commit used for
 each build is recorded in record.json inside the corresponding archive.
 
 The build scripts and packaging code in this repository are Copyright (c)
-vibesnow and licensed under the Apache License, Version 2.0.
+vibesnow23 and licensed under the Apache License, Version 2.0.
 
 This project is not affiliated with, sponsored by, or endorsed by the
 SageAttention authors or Tsinghua University. "SageAttention" is used
